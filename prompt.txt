@@ -1,0 +1,94 @@
+You are editing the AlyviaHR Next.js repo. Make the following changes atomically with clear commit messages and pass type-checks (pnpm typecheck) and a dev build (pnpm build).
+
+1) ScanPaie page: replace nonexistent type ScanPaieAnomaly with ScanPaieFinding
+- File: app/(dashboard)/scanpaie/page.tsx
+  - Replace import: `import type { ScanPaieAnomaly } from "@/lib/types"` → `import type { ScanPaieFinding } from "@/lib/types"`
+  - State: `useState<ScanPaieFinding[]>([])`
+  - Ensure any fields used match ScanPaieFinding (id, jobId, severity, category, employeeId, metric, expected, actual, delta, period_month, period_year, explanation, evidence). If UI refers to other names, map them accordingly.
+  - Replace any calls to getScanPaieAnomalies with listScanPaieFindings from lib/mockApi and wire a simple client picker + months selector if already present.
+
+2) Align Document Request “New” page with canonical types and payload shape
+- File: app/(dashboard)/document-requests/new/page.tsx
+  - Replace the document type options with:
+    const documentTypes = [
+      { value: "attestation_travail", label: "Attestation de travail" },
+      { value: "affirmation_cnss", label: "Affirmation CNSS" },
+      { value: "certificat_revenu", label: "Certificat de revenu à la source" },
+      { value: "simulation_salaire", label: "Simulation de salaire" },
+      { value: "attestation_salaire", label: "Attestation de salaire" },
+    ] as const;
+  - Add an Employee picker (searchable) sourced from mockApi.listEmployeesByClient(currentClientId). Selected id → selectedEmployeeId (string).
+  - Build the payload that mockApi.createDocumentRequest expects:
+    await createDocumentRequest({
+      tenantId: currentUser!.tenantId,
+      clientId: currentUser!.clientId ?? "client-1",
+      employeeId: selectedEmployeeId,
+      type: form.documentType as DocumentType,
+      parameters: {
+        year: form.year ?? undefined,           // for certificat_revenu
+        targetNet: form.targetNet ?? undefined, // for simulation_salaire
+        months: form.months ?? undefined,       // for attestation_salaire
+        notes: form.notes ?? undefined,
+        urgency: form.urgency ?? undefined,
+      },
+      requirements: {
+        hasCompanyLogo: checks.hasCompanyLogo,
+        hasCIN: checks.hasCIN,
+        hasExtraitNaissance: checks.hasExtraitNaissance,
+      },
+    });
+  - Show a Requirements checklist and **disable Generate** until all required checks are true:
+    - For attestation_travail: needs hasCompanyLogo
+    - For affirmation_cnss: needs hasCIN && hasExtraitNaissance
+    - For certificat_revenu: needs year
+    - For simulation_salaire: needs targetNet or targetGross (support targetNet for now)
+    - For attestation_salaire: needs months (3|6|12)
+  - Compute `checks` via mock functions:
+    - hasCompanyLogo: await mockApi.clientHasLogo(currentClientId)
+    - hasCIN, hasExtraitNaissance: from selected employee dossier and documents via mockApi.getEmployee(...)
+  - Replace any old English type strings in code paths.
+
+3) Add a tiny reusable RequirementChecklist component and use it in the New Request page
+- New file: components/requirement-checklist.tsx
+  export type RequirementItem = { label: string; ok: boolean; hint?: string };
+  export function RequirementChecklist({ items }: { items: RequirementItem[] }) {
+    return (
+      <ul className="space-y-2">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-center gap-2">
+            <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs ${it.ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+              {it.ok ? '✓' : '✕'}
+            </span>
+            <span className="text-sm">{it.label}{it.hint ? ` — ${it.hint}` : ''}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+- Import and display this checklist in document-requests/new/page.tsx with the computed checks.
+
+4) Package rename
+- File: package.json
+  - Set "name": "alyvia-hr"
+  - Ensure scripts include: "dev", "build", "lint", "typecheck" (use `tsc --noEmit`)
+
+5) README touch-ups
+- File: README.md
+  - Fix the broken "npm install" line.
+  - Add a short section “Matrice de paie (mock)” listing required columns:
+    CIN, Nom, Prénom, DateNaissance (YYYY-MM-DD), Mois, Annee, SalaireBase, NetAPayer
+  - Optional columns: CNSS, EnfantsACharge, ParentsACharge, RIB/IBAN.
+
+6) Mock layer helpers (if missing)
+- File: lib/mockApi.ts
+  - Add stubs used above if not present:
+    - async function clientHasLogo(clientId: string): Promise<boolean> { /* return seeded value */ }
+    - Ensure listEmployeesByClient and getEmployee return dossier info incl. CIN and a documents array with kinds like "extrait_naissance".
+  - Ensure listScanPaieFindings(clientId, months) exists and returns ScanPaieFinding[]; deprecate getScanPaieAnomalies usage in the codebase.
+
+7) Build & typecheck
+- Run pnpm install (or npm/yarn based on lockfile), pnpm typecheck, pnpm build.
+- Fix any type errors introduced by the changes.
+
+Make these edits and commit with message:
+"fix: align ScanPaie types, standardize Document Request types/payload, add requirements checklist; chore: rename package, README fixes"

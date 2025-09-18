@@ -1,0 +1,122 @@
+{
+  "tenants": [
+    {
+      "id": "tenant-1",
+      "name": "Cabinet Conseil RH",
+      "logo": "/placeholder.svg?height=40&width=120",
+      "createdAt": "2023-01-15T00:00:00Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-1",
+      "name": "Admin Principal",
+      "email": "admin@alyvia.com",
+      "role": "super_admin",
+      "tenantId": "tenant-1",
+      "avatar": "/placeholder.svg?height=40&width=40"
+    }
+  ],
+  "clients": [
+    {
+      "id": "client-1",
+      "tenantId": "tenant-1",
+      "name": "TechCorp Solutions",
+      "logo": "/placeholder.svg?height=60&width=60",
+      "address": "123 Avenue Mohammed V, Casablanca",
+      "phone": "+212 522 123 456",
+      "email": "contact@techcorp.ma",
+      "cnssNumber": "1234567",
+      "payrollFrequency": "monthly",
+      "status": "active",
+      "createdAt": "2023-06-01T00:00:00Z"
+    }
+  ],
+  "employees": [
+    {
+      "id": "emp-1",
+      "clientId": "client-1",
+      "tenantId": "tenant-1",
+      "matriculeCNSS": "TC001",
+      "cin": "AB123456",
+      "nom": "Martin",
+      "prenom": "Jean",
+      "dateNaissance": "1985-03-15T00:00:00Z",
+      "situationFamiliale": "marié",
+      "enfantsACharge": 2,
+      "parentsACharge": 0,
+      "email": "jean.martin@techcorp.com",
+      "phone": "+212 661 234 567",
+      "address": "12 Rue des Fleurs, Casablanca",
+      "bankRIB": "230540000123456789012345",
+      "status": "active",
+      "hireDate": "2020-01-15T00:00:00Z",
+      "avatar": "/placeholder.svg?height=80&width=80",
+      "lastUpdatedBy": "user-2",
+      "lastUpdatedAt": "2024-01-15T10:30:00Z"
+    }
+  ],
+  "payrollRuns": [
+    {
+      "id": "run-1",
+      "clientId": "client-1",
+      "tenantId": "tenant-1",
+      "month": 12,
+      "year": 2024,
+      "status": "published",
+      "totalGross": 45000,
+      "totalNet": 32500,
+      "totalTaxes": 8500,
+      "totalCNSS": 4000,
+      "employeeCount": 1,
+      "period": "Dec 2024",
+      "approvedBy": "user-2",
+      "approvedAt": "2024-12-28T16:00:00Z",
+      "publishedAt": "2024-12-30T09:00:00Z",
+      "createdBy": "user-2",
+      "createdAt": "2024-12-20T10:00:00Z"
+    }
+  ],
+  "payItems": [
+    {
+      "id": "pi-1",
+      "payrollRunId": "run-1",
+      "employeeId": "emp-1",
+      "grossSalary": 45000,
+      "taxes": 8500,
+      "cnssEmployee": 2000,
+      "cnssEmployer": 2000,
+      "otherDeductions": 0,
+      "netSalary": 32500,
+      "validationStatus": "valid",
+      "validationMessages": []
+    }
+  ],
+  "documentRequests": [
+    {
+      "id": "dr-1",
+      "tenantId": "tenant-1",
+      "clientId": "client-1",
+      "employeeId": "emp-1",
+      "type": "attestation_travail",
+      "status": "ready",
+      "parameters": {},
+      "requirements": {
+        "hasCompanyLogo": true,
+        "hasCIN": true,
+        "hasExtraitNaissance": false
+      },
+      "createdBy": "user-3",
+      "createdAt": "2024-01-10T00:00:00Z",
+      "completedAt": "2024-01-11T00:00:00Z",
+      "downloadUrl": "#"
+    }
+  ],
+  "scanPaieJobs": [],
+  "scanPaieFindings": [],
+  "kpis": [],
+  "activityItems": [],
+  "auditLogs": [],
+  "compensationHistory": [],
+  "employeeDossiers": {}
+}
